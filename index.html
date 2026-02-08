@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="pt-br">
+<head>
+  <meta charset="UTF-8">
+  <title>Teste Multiplayer</title>
+  <style>
+    body {
+      font-family: Arial;
+      text-align: center;
+      margin-top: 50px;
+    }
+    button {
+      font-size: 24px;
+      padding: 15px 30px;
+    }
+  </style>
+</head>
+<body>
+
+  <h1>Teste Multiplayer</h1>
+
+  <p id="status">Conectando...</p>
+
+  <button id="btn" disabled>Clique!</button>
+
+  <p>Cliques do outro jogador: <span id="count">0</span></p>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    let enemyClicks = 0;
+
+    const status = document.getElementById("status");
+    const btn = document.getElementById("btn");
+
+    socket.on("playersUpdate", total => {
+      if (total < 2) {
+        status.innerText = "Aguardando outro jogador...";
+        btn.disabled = true;
+      } else {
+        status.innerText = "Jogo iniciado!";
+        btn.disabled = false;
+      }
+    });
+
+    socket.on("enemyClick", () => {
+      enemyClicks++;
+      document.getElementById("count").innerText = enemyClicks;
+    });
+
+    socket.on("roomFull", () => {
+      status.innerText = "Sala cheia 😕";
+      btn.disabled = true;
+    });
+
+    btn.onclick = () => {
+      socket.emit("click");
+    };
+  </script>
+
+</body>
+</html>
